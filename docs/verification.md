@@ -244,12 +244,14 @@ go to Playwright, for example
 
 ## CI bootstrap and job boundaries
 
-- The Linters workflow runs `scripts/verify.sh lint`. The CI Server job builds a
-  fresh bench and site under `$RUNNER_TEMP` (emptied per job), installs the
-  checked-out app through a local `file://` source, and runs
-  `scripts/verify.sh server` without building assets, which server tests never
-  render. The UI job builds its own fresh bench and site, builds Frappe's
-  assets, and runs `scripts/verify.sh frontend` (which builds this app) and
+- The Server and UI jobs use the vendored `./.github/actions/frappe-test-site`
+  composite action pinned in `skills.lock`. It installs the checked-out app on a
+  fresh bench and site under each job's `$RUNNER_TEMP`, then exports `BENCH_ROOT`.
+  The workflows supply the site name, Frappe version, and database and Redis
+  services. The opt-in lifecycle suite owns its temporary sites.
+- The Linters workflow runs `scripts/verify.sh lint`. The Server job runs
+  `scripts/verify.sh server` without building assets. The UI job builds Frappe's
+  assets and runs `scripts/verify.sh frontend` (which builds this app) and
   `scripts/verify.sh ui`. Each gate runs once per revision.
 - Before starting the UI job's web server, set its disposable Administrator
   password, enable `bond_investor_spa_enabled`, and seed the investor browser

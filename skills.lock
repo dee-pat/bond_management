@@ -24,5 +24,6 @@ frappe-spa-client   dee-pat/frappe-agent-kit  skills/frappe-spa-client   c7b283a
 rule                dee-pat/frappe-agent-kit  rules/frappe.md            c7b283a804a3c763b588a1712bbf1e84a94f6d93  AGENTS.md
 vendor              frappe/semgrep-rules      rules                      81a6e3d47a328249e8ddf04c586e493dd5553002  semgrep/frappe
 vendor              dee-pat/frappe-agent-kit  semgrep/kit                c7b283a804a3c763b588a1712bbf1e84a94f6d93  semgrep/kit
+vendor              dee-pat/frappe-agent-kit  actions/setup-test-site    3faf84fe142c20b18f6f54d93b773cfebdbab31b  .github/actions/frappe-test-site
 rule                dee-pat/frappe-agent-kit  templates/pull-requests.md  c7b283a804a3c763b588a1712bbf1e84a94f6d93  docs/pull-requests.md
 rule                dee-pat/frappe-agent-kit  templates/pull_request_template.md  c7b283a804a3c763b588a1712bbf1e84a94f6d93  .github/pull_request_template.md
