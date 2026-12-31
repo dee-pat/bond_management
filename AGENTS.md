@@ -148,7 +148,7 @@ Read the row for your task; the rules below always apply. Code spans are skills.
 - Attachment parsers cover current, supported legacy, malformed, conflicting,
   encrypted, wrong-password and non-PDF cases.
 
-<!-- BEGIN synced-rules: dee-pat/frappe-agent-kit/rules/frappe.md@8ca864c970682324dceb01a6d8bb1713c9c260b7 -->
+<!-- BEGIN synced-rules: dee-pat/frappe-agent-kit/rules/frappe.md@c7b283a804a3c763b588a1712bbf1e84a94f6d93 -->
 ## Shared Frappe rules
 
 Frappe v16 rules shared across apps; the app's own rules win on conflict. Use
