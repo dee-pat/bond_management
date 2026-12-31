@@ -25,6 +25,8 @@ class MergeExecutionTests(unittest.TestCase):
         self.push_repo = "example/app"
         self.reads = 0
         self.merged_sha = "c" * 40
+        self.files = [{"filename": "README.md"}]
+        self.checks = passing_checks()
 
     def query(self, *args):
         if args[:2] == ("repo", "view"):
@@ -44,7 +46,9 @@ class MergeExecutionTests(unittest.TestCase):
         if "/git/ref/" in args[-1]:
             return {"object": {"sha": BASE}}
         if "/check-runs" in args[-1]:
-            return [{"check_runs": passing_checks()[:1]}, {"check_runs": passing_checks()[1:]}]
+            return [{"check_runs": self.checks[:1]}, {"check_runs": self.checks[1:]}]
+        if "/pulls/12/files" in args[-1]:
+            return [self.files[:1], self.files[1:]]
         raise AssertionError(args)
 
     def run_guard(self, **options):
@@ -62,6 +66,30 @@ class MergeExecutionTests(unittest.TestCase):
         self.checkout.cleanup.assert_not_called()
         self.ci.assert_not_called()
         self.assertTrue(any(f"{BASE}...{HEAD}" in call.args[-1] for call in query.call_args_list))
+
+    def test_harness_changes_require_lifecycle_on_the_pr_head(self):
+        self.files.append({"filename": "scripts/verify.sh"})
+        with self.assertRaisesRegex(ValueError, "exactly one Migration lifecycle"):
+            self.run_guard(check_only=True)
+
+        self.reads = 0
+        self.checks.append({**self.checks[0], "name": "Migration lifecycle"})
+        self.run_guard(check_only=True)
+
+    def test_renamed_lifecycle_source_requires_lifecycle(self):
+        self.files.append(
+            {
+                "filename": "scripts/renamed.py",
+                "previous_filename": "bond_management/bond_management/tests/migration_lifecycle_checks.py",
+            }
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one Migration lifecycle"):
+            self.run_guard(check_only=True)
+
+    def test_existing_lifecycle_check_must_also_pass(self):
+        self.checks.append({**self.checks[0], "name": "Migration lifecycle", "conclusion": "failure"})
+        with self.assertRaisesRegex(ValueError, "Migration lifecycle must complete successfully"):
+            self.run_guard(check_only=True)
 
     def test_merge_matches_head_and_completes_handoff(self):
         def verify(sha):

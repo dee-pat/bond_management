@@ -17,6 +17,9 @@ required check must report success from GitHub Actions on the exact PR head.
 | `ci.yml` | `Server`, `UI (Playwright)` |
 | `linter.yml` | `Frappe Linter`, `Vulnerable Dependency Check` |
 
+The PR preflight also requires `Migration lifecycle` when the PR touches
+the opt-in workflow's paths or GitHub reports that check on the PR head.
+
 After GitHub confirms the merge, the verifier uses the reported merge SHA for
 both workflows. It accepts only `push` runs on `main` for that SHA and checks
 the required jobs for each workflow's latest run attempt. Job status can lag

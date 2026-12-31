@@ -5,9 +5,19 @@ import argparse
 import json
 import subprocess
 import sys
+from pathlib import PurePosixPath
 
 from merge_checkout import Checkout
 from merge_ci import REQUIRED_CHECKS, MainCI
+
+LIFECYCLE_CHECK = "Migration lifecycle"
+LIFECYCLE_PATHS = (
+    ".github/workflows/opt-in.yml",
+    "scripts/verify.sh",
+    "bond_management/bond_management/tests/migration_lifecycle*.py",
+    "bond_management/bond_management/tests/temporary_site_guard.py",
+    "bond_management/agent_policy.py",
+)
 
 
 class MergeGuard:
@@ -80,7 +90,24 @@ class MergeGuard:
             "--slurp",
             f"repos/{self.repo}/commits/{pr['headRefOid']}/check-runs?per_page=100",
         )
-        self.validate_checks([check for page in pages for check in page["check_runs"]], pr["headRefOid"])
+        checks = [check for page in pages for check in page["check_runs"]]
+        required = REQUIRED_CHECKS
+        if any(check["name"] == LIFECYCLE_CHECK for check in checks) or self.requires_lifecycle():
+            required = required | {LIFECYCLE_CHECK}
+        self.validate_checks(checks, pr["headRefOid"], required)
+
+    def requires_lifecycle(self):
+        pages = self.query(
+            "api", "--paginate", "--slurp", f"repos/{self.repo}/pulls/{self.number}/files?per_page=100"
+        )
+        changed_paths = (
+            PurePosixPath(path)
+            for page in pages
+            for entry in page
+            for path in (entry["filename"], entry.get("previous_filename"))
+            if path
+        )
+        return any(path.full_match(pattern) for path in changed_paths for pattern in LIFECYCLE_PATHS)
 
     def read_pr(self):
         return self.query(
@@ -118,8 +145,8 @@ class MergeGuard:
             raise ValueError("GitHub has not confirmed that this PR is mergeable.")
 
     @staticmethod
-    def validate_checks(checks, head_sha):
-        for name in sorted(REQUIRED_CHECKS):
+    def validate_checks(checks, head_sha, required=REQUIRED_CHECKS):
+        for name in sorted(required):
             matches = [check for check in checks if check["name"] == name]
             if len(matches) != 1:
                 raise ValueError(f"Expected exactly one {name} check on the current PR head.")

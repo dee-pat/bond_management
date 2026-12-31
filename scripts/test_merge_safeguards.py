@@ -144,6 +144,13 @@ class HookInstallationTests(unittest.TestCase):
 
 
 class MergeValidationTests(unittest.TestCase):
+    def test_lifecycle_paths_match_the_workflow_trigger(self):
+        source = (ROOT / ".github/workflows/opt-in.yml").read_text()
+        path_block = source.split("  pull_request:\n    paths:\n", 1)[1].split("\n\n", 1)[0]
+        self.assertEqual(
+            set(MERGE.LIFECYCLE_PATHS), {line.strip().removeprefix("- ") for line in path_block.splitlines()}
+        )
+
     def test_rejects_invalid_pr_state(self):
         for field, value in [
             ("state", "CLOSED"),
