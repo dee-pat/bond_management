@@ -313,10 +313,12 @@ class TestBondStatement(IntegrationTestCase):
         make_portfolio(account_no=account_no, statement_pdf_password=password)
         first_content = f"Portfolio Summary as of 30/06/2026\nProduct Account No.: {account_no}"
         second_content = f"Portfolio Summary as of 30/06/2026\nProduct Account No.: {account_no}\nRevision: 2"
+        first_pdf = make_text_pdf(first_content, password)
+        second_pdf = make_text_pdf(second_content, password)
         statement = frappe.get_doc(
-            {"doctype": "Bond Statement", "attachment": self._attach_pdf(first_content, password)}
+            {"doctype": "Bond Statement", "attachment": self._upload_statement_pdf(first_pdf)}
         ).insert()
-        statement.attachment = self._attach_pdf(second_content, password)
+        statement.attachment = self._upload_statement_pdf(second_pdf)
         statement.save()
 
         canonical_url = f"/private/files/PortfolioStatement-{account_no}-20260630.pdf"
@@ -325,11 +327,8 @@ class TestBondStatement(IntegrationTestCase):
             statement.attachment,
             rf"^/private/files/PortfolioStatement-{account_no}-20260630-[0-9a-f]{{64}}\.pdf$",
         )
-        self.assertEqual(self._attachment_content(canonical_url), make_text_pdf(first_content, password))
-        self.assertEqual(
-            self._attachment_content(statement.attachment),
-            make_text_pdf(second_content, password),
-        )
+        self.assertEqual(self._attachment_content(canonical_url), first_pdf)
+        self.assertEqual(self._attachment_content(statement.attachment), second_pdf)
 
     @staticmethod
     def _attachment_content(file_url):
@@ -1091,11 +1090,14 @@ class TestBondStatement(IntegrationTestCase):
         return candidate, candidate.strftime("%d/%m/%Y")
 
     def _attach_pdf(self, text, password, file_name=None):
+        return self._upload_statement_pdf(make_text_pdf(text, password), file_name=file_name)
+
+    def _upload_statement_pdf(self, content, file_name=None):
         file_doc = frappe.get_doc(
             {
                 "doctype": "File",
                 "file_name": file_name or f"{unique_name('statement')}.pdf",
-                "content": make_text_pdf(text, password),
+                "content": content,
                 "is_private": 1,
             }
         ).insert()
