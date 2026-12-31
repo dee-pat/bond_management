@@ -244,6 +244,8 @@ go to Playwright, for example
 
 ## CI bootstrap and job boundaries
 
+- Follow the [merge safeguards](merge-safeguards.md) to verify the required
+  checks on the PR head and the resulting commit on `main`.
 - The Server and UI jobs use the vendored `./.github/actions/frappe-test-site`
   composite action pinned in `skills.lock`. It installs the checked-out app on a
   fresh bench and site under each job's `$RUNNER_TEMP`, then exports `BENCH_ROOT`.

@@ -113,6 +113,7 @@ run_lint() {
     python3 "${APP_ROOT}/scripts/test_verify_semgrep.py" --semgrep "${binary}"
     python3 "${APP_ROOT}/scripts/test_agent_policy.py"
     python3 "${APP_ROOT}/scripts/test_verify_helpers.py"
+    python3 -m unittest discover -s "${APP_ROOT}/scripts" -p 'test_merge_*.py'
     python3 "${APP_ROOT}/scripts/test_deny_rules.py"
     python3 "${APP_ROOT}/scripts/test_doc_links.py"
     python3 "${APP_ROOT}/scripts/test_workflow_concurrency.py" \
