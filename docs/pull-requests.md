@@ -1,4 +1,4 @@
-<!-- BEGIN synced-rules: dee-pat/frappe-agent-kit/templates/pull-requests.md@8ca864c970682324dceb01a6d8bb1713c9c260b7 -->
+<!-- BEGIN synced-rules: dee-pat/frappe-agent-kit/templates/pull-requests.md@c7b283a804a3c763b588a1712bbf1e84a94f6d93 -->
 # Shared pull request process
 
 Codex and Claude Code follow the same process and PR body format. The app's
