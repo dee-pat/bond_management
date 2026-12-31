@@ -1,21 +1,26 @@
 # Merge safeguards
 
-Use the local pre-push hook and guarded merge command to route changes to `main`
-through a checked PR. The hook applies to the clone where it is installed.
-GitHub branch protection governs server-side enforcement. This change leaves
-the repository's visibility and GitHub settings in place.
+## GitHub ruleset
 
-## Merge contract
+The active [Default ruleset](https://github.com/dee-pat/bond_management/rules/21710996)
+protects the repository's default branch, `main`. It requires changes to go
+through a PR, blocks force pushes and branch deletion, and applies to everyone,
+including repository administrators. The ruleset has no bypass actors.
 
-The merge command uses the repository resolved from `origin`. It requires a
-matching push destination, a clean checkout, and an open, mergeable, non-draft
-PR targeting `main`. The PR head must contain the current `main` tip. Each
-required check must report success from GitHub Actions on the exact PR head.
+Before GitHub allows a merge, the PR must be up to date with `main`, have its
+review conversations resolved, and pass these four checks.
 
 | Workflow | Required checks |
 | --- | --- |
 | `ci.yml` | `Server`, `UI (Playwright)` |
 | `linter.yml` | `Frappe Linter`, `Vulnerable Dependency Check` |
+
+## Merge contract
+
+The merge command uses the repository resolved from `origin`. It requires a
+matching push destination, a clean checkout, and an open, mergeable, non-draft
+PR targeting `main`. The PR head must contain the current `main` tip, and all
+four checks above must report success from GitHub Actions on that exact head.
 
 The PR preflight also requires `Migration lifecycle` when the PR touches
 the opt-in workflow's paths or GitHub reports that check on the PR head.
@@ -28,9 +33,10 @@ opt-in lifecycle workflow has its own trigger and does not gate this handoff.
 
 ## Install and run
 
-Install the hook once per clone with `scripts/install-hooks.sh`. It rejects any
-push update targeting `refs/heads/main`, including deletion and force pushes.
-The installer preserves existing custom hooks.
+Install the hook once per clone with `scripts/install-hooks.sh`. It rejects
+push updates to `refs/heads/main` locally, before GitHub receives them, and
+allows pushes to feature branches. GitHub enforces the ruleset even when the
+local hook is absent. The installer preserves existing custom hooks.
 
 Run a read-only preflight before an authorized merge. Then use the same command
 without `--check-only` to merge and wait for CI.
